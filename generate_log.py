@@ -4,30 +4,35 @@ from datetime import datetime
 
 
 def fetch_data():
-    response = requests.get(
-        "https://jsonplaceholder.typicode.com/posts/1"
-    )
+    url = "https://jsonplaceholder.typicode.com/posts/1"
 
-    if response.status_code == 200:
-        return response.json()
+    response = requests.get(url)
+    response.raise_for_status()
 
-    return {}
+    return response.json()
 
 
 def save_to_file(post):
     filename = f"post_{datetime.now().strftime('%Y%m%d')}.txt"
 
-    with open(filename, "w") as file:
-        file.write(f"Title: {post.get('title', 'No title found')}\n")
-        file.write(f"Body: {post.get('body', 'No body found')}\n")
+    with open(filename, "w", encoding="utf-8") as file:
+        file.write("AUTOMATION TOOL REPORT\n")
+        file.write("======================\n")
+        file.write(f"Post ID: {post.get('id')}\n")
+        file.write(f"Title: {post.get('title')}\n")
+        file.write(f"Body: {post.get('body')}\n")
 
     print(f"Results saved to {filename}")
 
 
-if __name__ == "__main__":
-    post = fetch_data()
-
-    if post:
+def main():
+    try:
+        post = fetch_data()
         save_to_file(post)
-    else:
-        print("Failed to fetch data.")
+
+    except requests.exceptions.RequestException as error:
+        print(f"Error fetching data: {error}")
+
+
+if __name__ == "__main__":
+    main()
